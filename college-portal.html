@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>SkillCert — BFSI College Certificate Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="shared-backend.js"></script>
+<style>
+/* ── RESET ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1b2a;--navy2:#1a2f45;--navy3:#253b52;
+  --gold:#e8a020;--gold2:#d4911a;--gold-light:#fef9ee;
+  --blue:#1a56db;--blue2:#1e40af;--blue-light:#eff6ff;--blue-mid:#93c5fd;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-bd:#bbf7d0;
+  --red:#dc2626;--red-bg:#fef2f2;
+  --amber:#d97706;--amber-bg:#fffbeb;--amber-bd:#fde68a;
+  --slate:#0f172a;--muted:#64748b;--muted2:#94a3b8;
+  --border:#e2e8f0;--surface:#fff;--bg:#f4f6fb;
+  --sh:0 2px 8px rgba(0,0,0,.08);--sh-md:0 6px 20px rgba(0,0,0,.12);--sh-lg:0 16px 48px rgba(0,0,0,.16);
+  --radius:10px;--radius-lg:14px;--radius-xl:20px;
+}
+html,body{min-height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--slate);-webkit-font-smoothing:antialiased}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:var(--navy);
+  padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:64px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(0,0,0,.3);
+}
+.topbar-brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand-logo-wrap{width:40px;height:40px;background:linear-gradient(135deg,var(--gold),#f5c842);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 12px rgba(232,160,32,.4)}
+.brand-text{font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.brand-text em{color:var(--gold);font-style:normal}
+.topbar-badge{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:6px 16px;font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
+.topbar-badge .college-name-pill{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#1e3a5c 100%);
+  padding:56px 24px 48px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(232,160,32,.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;bottom:-40px;left:-40px;
+  width:300px;height:300px;
+  background:radial-gradient(circle,rgba(26,86,219,.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-inner{position:relative;z-index:1;max-width:900px;margin:0 auto;text-align:center}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(232,160,32,.15);border:1px solid rgba(232,160,32,.35);
+  color:var(--gold);border-radius:20px;padding:6px 16px;font-size:12px;font-weight:700;
+  margin-bottom:20px;letter-spacing:.3px;
+}
+.hero-title{font-family:'Outfit',sans-serif;font-size:40px;font-weight:900;color:#fff;line-height:1.15;margin-bottom:14px}
+.hero-title em{color:var(--gold);font-style:normal}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.6);line-height:1.7;max-width:580px;margin:0 auto 32px}
+.hero-stats{
+  display:inline-flex;align-items:center;gap:0;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;overflow:hidden;
+}
+.hero-stat{padding:14px 28px;text-align:center;border-right:1px solid rgba(255,255,255,.1)}
+.hero-stat:last-child{border-right:none}
+.hero-stat-val{font-family:'Outfit',sans-serif;font-size:26px;font-weight:800;color:var(--gold);line-height:1}
+.hero-stat-lbl{font-size:11px;color:rgba(255,255,255,.45);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+
+/* ── SECTION TABS ── */
+/* section-tabs styles moved to main-tab-switcher */
+.tab-btn{display:none}/* legacy — replaced by .main-tab-btn */
+.tab-btn .tab-count{
+  background:var(--bg);border-radius:20px;padding:2px 8px;
+  font-size:11px;font-weight:700;color:var(--muted);
+}
+.tab-btn.active .tab-count{background:rgba(232,160,32,.15);color:var(--gold)}
+
+/* ── MAIN CONTENT ── */
+.main-wrap{max-width:980px;margin:0 auto;padding:28px 24px 64px}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── DOWNLOAD PANEL ── */
+.dl-panel{
+  background:linear-gradient(135deg,var(--navy),var(--navy2));
+  border-radius:var(--radius-xl);padding:28px 32px;
+  margin-bottom:24px;color:#fff;
+  box-shadow:var(--sh-lg);
+}
+.dl-panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.dl-panel-title{font-family:'Outfit',sans-serif;font-size:20px;font-weight:800}
+.dl-panel-sub{font-size:13px;color:rgba(255,255,255,.55);margin-top:4px}
+.dl-stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.dl-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 20px;flex:1;min-width:100px}
+.dl-stat-val{font-family:'Outfit',sans-serif;font-size:28px;font-weight:800;color:var(--gold)}
+.dl-stat-lbl{font-size:11px;color:rgba(255,255,255,.4);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.dl-progress{margin-bottom:18px;display:none}
+.prog-track{background:rgba(255,255,255,.12);border-radius:20px;height:8px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),#f5c842);border-radius:20px;transition:width .3s ease;width:0}
+.prog-lbl{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:8px}
+.dl-btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold),#f5c842);color:var(--navy);
+  border:none;border-radius:10px;padding:12px 24px;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;
+  cursor:pointer;transition:all .25s cubic-bezier(.34,1.56,.64,1);
+  display:inline-flex;align-items:center;gap:8px;
+  box-shadow:0 4px 16px rgba(232,160,32,.4);
+}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,160,32,.5)}
+.btn-gold:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-outline-light{
+  background:transparent;color:rgba(255,255,255,.75);
+  border:1px solid rgba(255,255,255,.25);border-radius:10px;
+  padding:12px 20px;font-size:13px;font-weight:600;cursor:pointer;
+  transition:all .2s;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-outline-light:hover{background:rgba(255,255,255,.1);color:#fff}
+
+/* ── FILTER BAR ── */
+.filter-bar{
+  background:var(--surface);border-radius:var(--radius-lg);
+  padding:16px 20px;margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  box-shadow:var(--sh);border:1px solid var(--border);
+}
+.filter-bar .inp{
+  flex:1;min-width:180px;border:1px solid var(--border);
+  border-radius:var(--radius);padding:9px 14px;font-size:13.5px;
+  color:var(--slate);outline:none;transition:all .15s;
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+.filter-bar .inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.filter-bar .sel{
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:9px 12px;font-size:13px;color:var(--slate);
+  background:var(--surface);cursor:pointer;outline:none;
+}
+.sel-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--bg);border-radius:var(--radius);
+  margin-bottom:12px;
+}
+.sel-bar-l{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--slate)}
+.sel-count{font-size:12px;color:var(--muted)}
+
+/* ── CERT CARDS ── */
+.cert-grid{display:flex;flex-direction:column;gap:10px}
+.cert-row{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:16px 20px;
+  display:flex;align-items:center;gap:14px;
+  transition:all .2s;cursor:pointer;
+}
+.cert-row:hover{border-color:var(--blue-mid);box-shadow:var(--sh-md);transform:translateY(-1px)}
+.cert-row.selected{border-color:var(--blue);background:var(--blue-light);box-shadow:0 0 0 2px rgba(26,86,219,.15)}
+.cert-chk{width:18px;height:18px;accent-color:var(--blue);cursor:pointer;flex-shrink:0}
+.cert-icon-wrap{
+  width:44px;height:52px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;border:1px solid var(--border);
+  background:var(--bg);
+}
+.cert-body{flex:1;min-width:0}
+.cert-name{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:var(--slate);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cert-email{font-size:12px;color:var(--muted);margin-bottom:6px}
+.cert-badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-pdf{background:#fef2f2;color:#b91c1c}
+.badge-jpg,.badge-jpeg,.badge-png{background:#f0fdf4;color:#15803d}
+.badge-dl{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.badge-pend{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)}
+.cert-size{font-size:11px;color:var(--muted2);flex-shrink:0;white-space:nowrap}
+.empty-state{text-align:center;padding:56px 24px;color:var(--muted)}
+.empty-ico{font-size:48px;display:block;margin-bottom:14px;opacity:.4}
+.empty-title{font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;color:var(--slate);margin-bottom:6px}
+.empty-sub{font-size:13px;line-height:1.65}
+
+/* ── PHOTO GALLERY ── */
+.gallery-header{
+  background:linear-gradient(135deg,var(--navy),var(--navy2));
+  border-radius:var(--radius-xl);padding:24px 28px;margin-bottom:20px;
+  color:#fff;
+}
+.gallery-title{font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;margin-bottom:4px}
+.gallery-sub{font-size:13px;color:rgba(255,255,255,.5)}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.photo-card{
+  border-radius:var(--radius-lg);overflow:hidden;
+  box-shadow:var(--sh-md);transition:all .25s cubic-bezier(.34,1.56,.64,1);
+  background:var(--surface);border:1px solid var(--border);
+  cursor:pointer;
+}
+.photo-card:hover{transform:translateY(-4px);box-shadow:var(--sh-lg)}
+.photo-img{width:100%;height:160px;object-fit:cover;display:block;background:var(--bg)}
+.photo-caption{padding:10px 14px}
+.photo-name{font-size:12.5px;font-weight:600;color:var(--slate);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo-date{font-size:11px;color:var(--muted)}
+.photo-dl-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;padding:8px;background:var(--bg);border:none;
+  border-top:1px solid var(--border);cursor:pointer;font-size:12px;
+  font-weight:600;color:var(--blue);transition:all .15s;
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+.photo-dl-btn:hover{background:var(--blue-light)}
+
+/* LIGHTBOX */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:999;display:none;align-items:center;justify-content:center;padding:20px}
+.lightbox.open{display:flex}
+.lightbox-img{max-width:92vw;max-height:88vh;border-radius:8px;object-fit:contain}
+.lightbox-close{position:absolute;top:16px;right:20px;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:24px;width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lightbox-close:hover{background:rgba(255,255,255,.25)}
+.lightbox-caption{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:8px 20px;border-radius:20px;font-size:13px;white-space:nowrap}
+
+/* ── ACCESS SCREENS ── */
+.access-screen-initial{display:flex}
+.portal-hidden{display:none}
+.access-screen{
+  min-height:calc(100vh - 64px);display:none;
+  align-items:center;justify-content:center;padding:24px;
+}
+.access-screen.active{display:flex}
+.access-card{
+  background:var(--surface);border-radius:var(--radius-xl);
+  padding:48px 40px;max-width:460px;width:100%;
+  text-align:center;box-shadow:var(--sh-lg);
+  border:1px solid var(--border);
+  animation:fadeIn .4s ease;
+}
+.access-ico{font-size:56px;display:block;margin-bottom:20px}
+.access-title{font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;color:var(--slate);margin-bottom:10px}
+.access-sub{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--navy);
+  border-top:1px solid rgba(255,255,255,.06);
+  padding:20px 24px;text-align:center;
+  font-size:12px;color:rgba(255,255,255,.3);
+}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:9999;
+  background:var(--navy);color:#fff;border-radius:12px;
+  padding:13px 20px;font-size:13px;font-weight:500;
+  box-shadow:var(--sh-lg);
+  transform:translateY(80px);opacity:0;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;display:flex;align-items:center;gap:10px;max-width:380px;
+  border:1px solid rgba(255,255,255,.1);
+}
+.toast.show{transform:none;opacity:1}
+
+/* ── SPINNER ── */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+
+/* ── MOBILE ── */
+@media(max-width:640px){
+  .topbar{padding:0 14px;height:56px}
+  .brand-text{font-size:16px}
+  .topbar-badge .college-name-pill{max-width:110px}
+  .hero{padding:36px 14px 32px}
+  .hero-title{font-size:26px}
+  .hero-sub{font-size:13.5px}
+  .hero-stats{flex-direction:column;gap:1px;display:flex;background:none;border:none;border-radius:0;width:100%}
+  .hero-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+  .hero-stat-val{font-size:22px}
+  .tab-btn{padding:12px 14px;font-size:13px}
+  .dl-panel{padding:18px 16px;border-radius:14px}
+  .dl-panel-top{flex-direction:column}
+  .dl-stats{gap:10px}
+  .dl-stat{min-width:80px;padding:12px 14px}
+  .dl-stat-val{font-size:22px}
+  .dl-btns{flex-direction:column}
+  .btn-gold,.btn-outline-light{width:100%;justify-content:center}
+  .filter-bar{flex-direction:column}
+  .filter-bar .inp{min-width:unset;width:100%}
+  .cert-row{padding:12px 14px;gap:10px}
+  .cert-name{font-size:13px}
+  .photo-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .photo-img{height:120px}
+  .main-wrap{padding:16px 12px 48px}
+  
+  
+  .access-card{padding:32px 24px}
+  .access-title{font-size:20px}
+}
+@media(max-width:380px){
+  .hero-title{font-size:22px}
+  .hero-stats .hero-stat{flex-direction:column;text-align:center}
+  .tab-btn{padding:10px 12px;font-size:12px}
+}
+@supports(padding:max(0px)){
+  .topbar{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+}
+.photo-empty{grid-column:1/-1}
+
+/* ── VIDEO SUPPORT ── */
+.photo-video-wrap{width:100%;height:160px;background:#000;border-radius:inherit;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.photo-video{width:100%;height:100%;object-fit:cover;display:block}
+.video-play-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:32px;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.photo-img-wrap{position:relative}
+.media-type-label{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:4px}
+.media-label-photo{background:#eff6ff;color:#1d4ed8}
+.media-label-video{background:#fdf4ff;color:#7e22ce}
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+@keyframes heroReveal{from{opacity:0;transform:translateY(30px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes statPop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes cardEntrance{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes badgePop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+
+.hero-inner{animation:heroReveal .7s cubic-bezier(.22,1,.36,1) both}
+.hero-badge{animation:fadeUp .5s .1s both}
+.hero-title{animation:fadeUp .5s .2s both}
+.hero-sub{animation:fadeUp .5s .3s both}
+.hero-stats{animation:fadeUp .5s .4s both}
+.hero-stat-val{animation:statPop .6s .6s both}
+.main-tab-switcher{animation:fadeIn .4s .3s both}
+.tab-panel.active .cert-row{animation:cardEntrance .3s both}
+.tab-panel.active .cert-row:nth-child(1){animation-delay:.05s}
+.tab-panel.active .cert-row:nth-child(2){animation-delay:.1s}
+.tab-panel.active .cert-row:nth-child(3){animation-delay:.15s}
+.tab-panel.active .cert-row:nth-child(4){animation-delay:.2s}
+.tab-panel.active .cert-row:nth-child(5){animation-delay:.25s}
+.tab-panel.active .photo-card{animation:cardEntrance .35s both}
+.tab-panel.active .photo-card:nth-child(1){animation-delay:.05s}
+.tab-panel.active .photo-card:nth-child(2){animation-delay:.1s}
+.tab-panel.active .photo-card:nth-child(3){animation-delay:.15s}
+.tab-panel.active .photo-card:nth-child(4){animation-delay:.2s}
+.tab-panel.active .photo-card:nth-child(5){animation-delay:.25s}
+.tab-panel.active .photo-card:nth-child(6){animation-delay:.3s}
+.dl-panel{animation:cardEntrance .5s .55s both}
+
+/* Counting number animation for stats */
+.hero-stat-val.counting{animation:pulse .4s ease}
+
+/* Shimmer loading skeleton */
+.skeleton{background:linear-gradient(90deg,rgba(255,255,255,.07) 25%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.07) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+
+/* Badge entrance for cert count */
+.tab-count{animation:badgePop .4s .8s both}
+
+/* Cert row hover ripple */
+.cert-row{position:relative;overflow:hidden}
+.cert-row::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(26,86,219,.08),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.cert-row:hover::after{opacity:1}
+
+/* Photo card hover lift */
+.photo-card{transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+.photo-card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 20px 48px rgba(0,0,0,.18)}
+
+/* Download btn pulse */
+.btn-gold{transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+.btn-gold:hover{animation:none}
+
+/* Access card entrance */
+.access-card{animation:cardEntrance .5s cubic-bezier(.22,1,.36,1) both}
+
+/* Floating particles in hero */
+.hero-particle{position:absolute;border-radius:50%;pointer-events:none;animation:particleFloat linear infinite;opacity:0}
+@keyframes particleFloat{0%{transform:translateY(100%) translateX(0);opacity:0}10%{opacity:.6}90%{opacity:.3}100%{transform:translateY(-100px) translateX(30px);opacity:0}}
+
+.main-tab-switcher{display:flex;gap:12px;margin-bottom:20px;background:var(--surface);border-radius:16px;padding:6px;border:1px solid var(--border);box-shadow:var(--sh)}
+.main-tab-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;border:none;border-radius:12px;background:transparent;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;color:var(--muted);transition:all .2s;position:relative}
+.main-tab-btn:hover{background:var(--bg);color:var(--slate)}
+.main-tab-btn.active{background:var(--navy);color:#fff;box-shadow:0 4px 16px rgba(13,27,42,.25)}
+.main-tab-btn.active .main-tab-ico{filter:none}
+.main-tab-ico{font-size:18px;flex-shrink:0}
+.main-tab-label{font-size:14px;font-weight:700}
+.main-tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;font-size:11.5px;font-weight:700;background:rgba(232,160,32,.2);color:var(--gold)}
+.main-tab-btn.active .main-tab-count{background:rgba(232,160,32,.25);color:var(--gold)}
+.college-filter-tabs{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.college-filter-tabs .cft-label{padding:0 0 8px;max-width:none;margin:0}
+.college-filter-tabs .cft-tabs{padding:0;max-width:none;margin:0}
+.session-filter-tabs{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.sft-label{padding:0 0 8px;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.sft-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.sft-tab{padding:5px 14px;border:1.5px solid var(--border);border-radius:20px;background:transparent;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
+.sft-tab:hover{border-color:var(--gold);color:var(--slate)}
+.sft-tab.active{background:rgba(232,160,32,.15);color:var(--gold);border-color:var(--gold)}
+.cft-label{max-width:980px;margin:0 auto;padding:0 24px 6px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.cft-tabs{max-width:980px;margin:0 auto;padding:0 24px;display:flex;gap:8px;flex-wrap:wrap}
+.cft-tab{padding:7px 16px;border:1.5px solid var(--border);border-radius:20px;background:var(--surface);font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
+.cft-tab:hover{border-color:var(--gold);color:var(--slate)}
+.cft-tab.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+</style>
+</head>
+<body>
+
+<!-- ACCESS SCREENS (shown before validation) -->
+<div class="access-screen access-screen-initial" id="screenLoading">
+  <div class="access-card">
+    <span class="access-ico">⏳</span>
+    <div class="access-title">Loading…</div>
+    <p class="access-sub">Verifying your access link.</p>
+  </div>
+</div>
+
+<div class="access-screen" id="screenDenied">
+  <div class="access-card">
+    <span class="access-ico" id="deniedIco">🔒</span>
+    <div class="access-title" id="deniedTitle">Invalid Access Link</div>
+    <p class="access-sub" id="deniedSub">This download link is not valid. Please contact your administrator.</p>
+  </div>
+</div>
+
+<!-- MAIN PORTAL -->
+<div id="mainPortal" class="portal-hidden">
+
+  <!-- TOPBAR -->
+  <nav class="topbar">
+    <a class="topbar-brand" href="college-portal.html">
+      <div class="brand-logo-wrap">🏆</div>
+      <span class="brand-text">Skill<em>Cert</em></span>
+    </a>
+    <div class="topbar-badge">
+      🏫 <span class="college-name-pill" id="navCollegeName">College Portal</span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner" id="heroInner">
+      <!-- Floating particles -->
+      <div id="heroParticles"></div>
+      <div class="hero-badge">🏫 Authorised College Download Portal</div>
+      <h1 class="hero-title" id="heroTitle">Download your <em>certificates</em></h1>
+      <p class="hero-sub" id="heroSub">Your batch certificates and session photos are ready. Download them individually or as a single ZIP file.</p>
+      <div class="hero-stats" id="heroStats">
+        <div class="hero-stat"><div class="hero-stat-val" id="statCerts">—</div><div class="hero-stat-lbl">Certificates</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="statPhotos">—</div><div class="hero-stat-lbl">Photos &amp; Videos</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="statColleges">—</div><div class="hero-stat-lbl">Departments</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+
+    <!-- ── MAIN TAB SWITCHER (prominent, inside content area) ── -->
+    <div class="main-tab-switcher" id="section-tabs">
+      <button class="main-tab-btn active" id="mtab-certs" onclick="switchTab('certs',this)" aria-selected="true">
+        <span class="main-tab-ico">📋</span>
+        <span class="main-tab-label">Certificates</span>
+        <span class="main-tab-count" id="tabCertCount">0</span>
+      </button>
+      <button class="main-tab-btn" id="mtab-photos" onclick="switchTab('photos',this)" aria-selected="false">
+        <span class="main-tab-ico">📸</span>
+        <span class="main-tab-label">Photos &amp; Videos</span>
+        <span class="main-tab-count" id="tabPhotoCount">0</span>
+      </button>
+    </div>
+
+    <!-- ── CERTIFICATES TAB ── -->
+    <div class="tab-panel active" id="tab-certs">
+
+      <!-- College filter tabs (injected here by buildCollegeTabs) -->
+      <div id="collegeTabs-anchor"></div>
+      <!-- Session filter tabs (injected here by buildSessionTabs) -->
+      <div id="sessionTabs-anchor"></div>
+
+      <!-- Download panel -->
+      <div class="dl-panel">
+        <div class="dl-panel-top">
+          <div>
+            <div class="dl-panel-title">📦 Bulk Certificate Download</div>
+            <div class="dl-panel-sub" id="dlPanelSub">Select certificates below and download as a ZIP.</div>
+          </div>
+        </div>
+        <div class="dl-stats">
+          <div class="dl-stat"><div class="dl-stat-val" id="dlTotal">0</div><div class="dl-stat-lbl">Total</div></div>
+          <div class="dl-stat"><div class="dl-stat-val" id="dlSelected">0</div><div class="dl-stat-lbl">Selected</div></div>
+          <div class="dl-stat"><div class="dl-stat-val" id="dlDepts">0</div><div class="dl-stat-lbl">Departments</div></div>
+        </div>
+        <div class="dl-progress" id="dlProgress">
+          <div class="prog-lbl" id="progLbl">Preparing…</div>
+          <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+        </div>
+        <div class="dl-btns">
+          <button class="btn-gold" id="btnDlZip" onclick="downloadZip()" disabled>
+            <span class="spinner" id="dlSpinner"></span>
+            <span id="btnDlLabel">⬇ Download Selected ZIP</span>
+          </button>
+          <button class="btn-outline-light" onclick="selectAllCerts(true)">☑ Select All</button>
+          <button class="btn-outline-light" onclick="selectAllCerts(false)">☐ Clear</button>
+        </div>
+      </div>
+
+      <!-- Department filter tabs (if multiple) -->
+      <div id="deptTabs" class="dept-tabs-wrap">
+        <div id="deptTabsInner" class="dept-tabs-inner"></div>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <input class="inp" id="certSearch" type="search" placeholder="🔍  Search name, email or title…" title="Search certificates" aria-label="Search certificates" oninput="renderCerts()"/>
+        <select class="sel" id="fmtFilter" title="Filter by format" aria-label="Filter by format" onchange="renderCerts()">
+          <option value="">All formats</option>
+          <option>PDF</option><option>JPG</option><option>PNG</option>
+        </select>
+      </div>
+
+      <!-- Select-all bar -->
+      <div class="sel-bar">
+        <label class="sel-bar-l">
+          <input type="checkbox" id="chkAll" title="Select all" aria-label="Select all" onchange="selectAllCerts(this.checked)"/>
+          Select all visible
+        </label>
+        <span class="sel-count" id="selCountLbl">0 selected</span>
+      </div>
+
+      <!-- Cert list -->
+      <div class="cert-grid" id="certGrid"></div>
+    </div>
+
+    <!-- ── PHOTOS TAB ── -->
+    <div class="tab-panel" id="tab-photos">
+      <div class="gallery-header">
+        <div class="gallery-title">📸 Session Photographs</div>
+        <div class="gallery-sub" id="gallerySub">Batch and session photos shared by the administrator.</div>
+      </div>
+      <div class="photo-grid" id="photoGrid"></div>
+    </div>
+
+  </div><!-- /main-wrap -->
+
+  
+  
+    
+  </div>
+  <footer>🏆 SkillCert &nbsp;·&nbsp; BFSI Sector Skill Council of India — Official Certificate Portal</footer>
+
+</div><!-- /mainPortal -->
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img class="lightbox-img" id="lightboxImg" src="" alt=""/>
+  <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">✕</button>
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<div class="toast" id="toast"><span id="tIco"></span><span id="tMsg"></span></div>
+
+<script>
+/* ══ STATE ══ */
+let COLLEGE = null, COS = [], CERTS = [], PHOTOS = [];
+let LINKED_COLLEGES = [];
+let ACTIVE_COLLEGE_FILTER = 'all';
+let ACTIVE_SESSION_FILTER = 'all';
+
+/* Apply admin-saved portal design */
+function applyPortalDesign(){
+  const CPD_KEY = 'certvault_college_portal_design';
+  let d = {};
+  try{ d = JSON.parse(localStorage.getItem(CPD_KEY)||'null') || {}; }catch(e){}
+  if(!Object.keys(d).length) return;
+
+  /* Colors via CSS variables */
+  if(d.navyColor){ document.documentElement.style.setProperty('--navy',  d.navyColor); }
+  if(d.goldColor){ document.documentElement.style.setProperty('--gold',  d.goldColor); }
+  if(d.btnColor) { document.documentElement.style.setProperty('--gold2', d.btnColor); }
+
+  /* Hero text */
+  if(d.title){ const el=document.getElementById('heroTitle'); if(el) el.textContent=d.title; }
+  if(d.sub)  { const el=document.getElementById('heroSub');   if(el) el.textContent=d.sub; }
+  if(d.badge){ const el=document.querySelector('.hero-badge'); if(el) el.textContent=d.badge; }
+  if(d.footer){ const el=document.querySelector('footer'); if(el) el.textContent=d.footer; }
+
+  /* Logo */
+  if(d.logo){
+    document.querySelectorAll('.brand-logo-wrap').forEach(el=>{ el.innerHTML=`<img src="${d.logo}" alt="logo" style="width:100%;height:100%;object-fit:contain;border-radius:8px"/>`; });
+  }
+
+  /* Hero background image */
+  if(d.bgImage){
+    const hero = document.querySelector('.hero');
+    if(hero) hero.style.backgroundImage = `linear-gradient(rgba(13,27,42,.7),rgba(13,27,42,.8)), url('${d.bgImage}')`;
+    hero.style.backgroundSize = 'cover';
+    hero.style.backgroundPosition = 'center';
+  }
+}
+let FILTERED_CERTS = [], SELECTED = new Set(), ACTIVE_DEPT = 'all';
+
+/* ══ INIT ══ */
+(async function init(){
+  applyPortalDesign();
+  const params = new URLSearchParams(window.location.search);
+  const slug   = params.get('college');
+  const token  = params.get('t');
+
+  const isAdminPreview = params.get('adminpreview') === '1';
+
+  if(!slug || !token) {
+    if(dbIsLoggedIn()){
+      showAdminDirectPreview();
+      return;
+    }
+    showDenied('🔗', 'No Access Link', 'No access credentials found in the URL. Please use the full link provided by your administrator.');
+    return;
+  }
+
+  const result = await dbValidateCollege(slug, token);
+
+  if(!result.ok) {
+    if(isAdminPreview && dbIsLoggedIn()){
+      showAdminDirectPreview();
+      return;
+    }
+    const msgs = {
+      invalid: ['🔒', 'Invalid Access Link',  'This link is not valid or has been removed. Contact your administrator.'],
+      revoked: ['🚫', 'Access Revoked',        'This download link has been deactivated. Contact your administrator.'],
+      expired: ['⏰', 'Link Expired',          'This download link has expired. Ask your administrator to generate a new one.'],
+    };
+    const [ico, t, s] = msgs[result.reason] || msgs.invalid;
+    showDenied(ico, t, s);
+    return;
+  }
+
+  COLLEGE         = result.college;
+  COS             = result.cos;
+  CERTS           = result.certs;
+  PHOTOS          = result.photos;
+  LINKED_COLLEGES = result.linkedColleges || [];
+
+  /* Hide loading, show portal */
+  document.getElementById('screenLoading').style.display = 'none';
+  document.getElementById('mainPortal').classList.remove('portal-hidden');
+
+  /* Hero content */
+  document.getElementById('navCollegeName').textContent = COLLEGE.name;
+  document.getElementById('heroTitle').innerHTML        = `Download your certificates &amp; photos<br>from <em>${escHtml(COLLEGE.name)}</em>`;
+  document.getElementById('statCerts').textContent      = CERTS.length;
+  document.getElementById('statPhotos').textContent     = PHOTOS.length;
+  document.getElementById('statColleges').textContent   = COS.length;
+  document.getElementById('tabCertCount').textContent   = CERTS.length;
+  document.getElementById('tabPhotoCount').textContent  = PHOTOS.filter(m=>(m.type||'photo')==='photo').length + PHOTOS.filter(m=>m.type==='video').length;
+  document.getElementById('dlTotal').textContent        = CERTS.length;
+  document.getElementById('dlDepts').textContent        = COS.length;
+  document.title = `CertVault — ${COLLEGE.name}`;
+
+  /* Build dept tabs if multiple */
+  if(COS.length > 1) buildDeptTabs();
+
+  /* College filter tabs — shown when link bundles multiple colleges */
+  if(LINKED_COLLEGES.length > 1) buildCollegeTabs();
+  buildSessionTabs(); /* always — session tabs shown whenever sessions exist */
+
+  renderCerts();
+  renderPhotos();
+
+  /* Animated number counters */
+  animateCounter('statCerts',  CERTS.length);
+  animateCounter('statPhotos', PHOTOS.length);
+  animateCounter('statColleges', COS.length);
+
+  /* Floating hero particles */
+  spawnParticles();
+})();
+
+function animateCounter(id, target){
+  const el = document.getElementById(id);
+  if(!el || target === 0) return;
+  let current = 0;
+  const step = Math.max(1, Math.ceil(target / 30));
+  const timer = setInterval(()=>{
+    current = Math.min(current + step, target);
+    el.textContent = current;
+    el.classList.add('counting');
+    if(current >= target){ clearInterval(timer); el.classList.remove('counting'); }
+  }, 40);
+}
+
+function spawnParticles(){
+  const wrap = document.getElementById('heroParticles');
+  if(!wrap) return;
+  for(let i = 0; i < 14; i++){
+    const p = document.createElement('div');
+    const size = Math.random() * 6 + 3;
+    p.className = 'hero-particle';
+    p.style.cssText = [
+      'width:'+size+'px', 'height:'+size+'px',
+      'left:'+(Math.random()*100)+'%',
+      'bottom:0',
+      'background:rgba('+(Math.random()>0.5?'232,160,32':'26,86,219')+','+(Math.random()*.5+.3)+')',
+      'animation-duration:'+(Math.random()*4+3)+'s',
+      'animation-delay:'+(Math.random()*5)+'s'
+    ].join(';');
+    wrap.appendChild(p);
+  }
+}
+
+/* ══ DEPT TABS ══ */
+function buildDeptTabs() {
+  const wrap = document.getElementById('deptTabs');
+  const inner = document.getElementById('deptTabsInner');
+  wrap.classList.remove('dept-tabs-wrap');wrap.style.display='block';
+  let html = `<button onclick="setDept('all',this)" class="dept-all-btn dept-tab-active">All (${CERTS.length})</button>`;
+  for(const c of COS) {
+    const n = CERTS.filter(x=>x.co===c.id).length;
+    html += `<button onclick="setDept(${c.id},this)" class="dept-co-btn" style="border-color:${c.color};color:${c.color}">${escHtml(c.name)} (${n})</button>`;
+  }
+  inner.innerHTML = html;
+}
+function setDept(id, btn) {
+  ACTIVE_DEPT = id;
+  ACTIVE_SESSION_FILTER = 'all'; /* reset session when switching company */
+  document.querySelectorAll('#deptTabsInner button').forEach(b=>{
+    b.style.background = b===btn ? 'var(--navy)' : 'transparent';
+    b.style.color = b===btn ? '#fff' : b.style.borderColor;
+  });
+  buildSessionTabs(); /* rebuild sessions for this company */
+  renderCerts();
+}
+
+/* ══ RENDER CERTS ══ */
+function renderCerts() {
+  const srch = document.getElementById('certSearch').value.trim().toLowerCase();
+  const fmt  = document.getElementById('fmtFilter').value;
+
+  FILTERED_CERTS = CERTS.filter(c => {
+    if(ACTIVE_DEPT !== 'all' && c.co !== ACTIVE_DEPT) return false;
+    if(ACTIVE_COLLEGE_FILTER !== 'all' && (c.collegeId||null) !== ACTIVE_COLLEGE_FILTER) return false;
+    if(ACTIVE_SESSION_FILTER !== 'all' && (c.session||'General') !== ACTIVE_SESSION_FILTER) return false;
+    if(fmt && c.fmt !== fmt) return false;
+    if(srch && !c.email.toLowerCase().includes(srch) && !c.title.toLowerCase().includes(srch)) return false;
+    return true;
+  });
+
+  updateSelUI();
+  const el = document.getElementById('certGrid');
+
+  if(!FILTERED_CERTS.length) {
+    el.innerHTML = `<div class="empty-state">
+      <span class="empty-ico">🔍</span>
+      <div class="empty-title">${CERTS.length ? 'No certificates match your search.' : 'No certificates uploaded yet.'}</div>
+      <p class="empty-sub">${CERTS.length ? 'Try a different search term or format filter.' : 'The administrator has not uploaded certificates for your college yet.'}</p>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = FILTERED_CERTS.map((c, i) => {
+    const co  = COS.find(x=>x.id===c.co) || {name:'Unknown',code:'?',color:'#888'};
+    const fmt = (c.fmt||'PNG').toUpperCase();
+    const sel = SELECTED.has(c.id);
+    const sz  = c.dataUrl ? Math.round(c.dataUrl.length*.75/1024) : 0;
+    return `<div class="cert-row${sel?' selected':''}" id="crow-${c.id}" onclick="toggleCert(${c.id})">
+      <input type="checkbox" class="cert-chk" ${sel?'checked':''}
+        onclick="event.stopPropagation();toggleCert(${c.id})"
+        title="Select ${escAttr(c.title)}" aria-label="Select ${escAttr(c.title)}"/>
+      <div class="cert-icon-wrap">${fmt==='PDF'?'📄':'🖼️'}</div>
+      <div class="cert-body">
+        <div class="cert-name">${escHtml(c.title)}</div>
+        <div class="cert-email">${escHtml(c.email)} &nbsp;·&nbsp; <span class="cert-co-name" style="color:${co.color}">${escHtml(co.name)}</span> &nbsp;·&nbsp; ${escHtml(c.date||'')}</div>
+        <div class="cert-badges">
+          <span class="badge badge-${fmt.toLowerCase()}">${fmt}</span>
+          <span class="badge ${c.status==='Downloaded'?'badge-dl':'badge-pend'}">${c.status==='Downloaded'?'✓ Downloaded':'⏳ Pending'}</span>
+          ${c.session?`<span class="badge" style="background:rgba(232,160,32,.12);color:var(--gold);border:1px solid rgba(232,160,32,.3)">📅 ${escHtml(c.session)}</span>`:''}
+        </div>
+      </div>
+      <span class="cert-size">${sz>0?sz+'KB':''}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ══ SELECTION ══ */
+function toggleCert(id) {
+  if(SELECTED.has(id)) SELECTED.delete(id); else SELECTED.add(id);
+  const row = document.getElementById('crow-'+id);
+  if(row) row.classList.toggle('selected', SELECTED.has(id));
+  const chk = row ? row.querySelector('.cert-chk') : null;
+  if(chk) chk.checked = SELECTED.has(id);
+  updateSelUI();
+}
+function selectAllCerts(checked) {
+  FILTERED_CERTS.forEach(c => {
+    if(checked) SELECTED.add(c.id); else SELECTED.delete(c.id);
+  });
+  renderCerts();
+}
+function updateSelUI() {
+  const count = SELECTED.size;
+  document.getElementById('dlSelected').textContent    = count;
+  document.getElementById('selCountLbl').textContent   = count + ' selected';
+  document.getElementById('btnDlZip').disabled         = count === 0;
+  /* Keep dlTotal and tab count in sync with current filter */
+  document.getElementById('dlTotal').textContent       = FILTERED_CERTS.length;
+  document.getElementById('tabCertCount').textContent  = FILTERED_CERTS.length;
+  const chkAll = document.getElementById('chkAll');
+  const visSel = FILTERED_CERTS.filter(c=>SELECTED.has(c.id)).length;
+  chkAll.checked       = FILTERED_CERTS.length>0 && visSel===FILTERED_CERTS.length;
+  chkAll.indeterminate = visSel>0 && visSel<FILTERED_CERTS.length;
+}
+
+/* ══ DOWNLOAD ZIP ══ */
+async function downloadZip() {
+  /* Fetch files from IndexedDB */
+  const selectedMeta = CERTS.filter(c=>SELECTED.has(c.id));
+  const toGet = [];
+  for(const c of selectedMeta){
+    const dataUrl = await idbGetFile(c.id);
+    if(dataUrl) toGet.push({...c, dataUrl});
+  }
+
+  const btn   = document.getElementById('btnDlZip');
+  if(!toGet.length){ toast('No downloadable files — certificate files not yet attached by admin','⚠'); btn.disabled=false; return; }
+  const lbl   = document.getElementById('btnDlLabel');
+  const spin  = document.getElementById('dlSpinner');
+  const prog  = document.getElementById('dlProgress');
+  btn.disabled=true; spin.style.display='block'; lbl.textContent='Building ZIP…';
+  prog.style.display='block';
+
+  try {
+    const zip = new JSZip();
+    for(let i=0;i<toGet.length;i++) {
+      const c   = toGet[i];
+      const co  = COS.find(x=>x.id===c.co)||{name:'Dept',code:'?'};
+      const ext = (c.fmt||'png').toLowerCase();
+      const b64 = c.dataUrl.split(',')[1];
+      const folder = safe(co.name);
+      const fname  = safe(c.email+'_'+c.title)+'.'+ext;
+      zip.folder(folder).file(fname, b64, {base64:true});
+      setProgress(Math.round((i+1)/toGet.length*85), `Adding ${i+1}/${toGet.length}…`);
+      await frame();
+    }
+    setProgress(90,'Compressing…'); await frame();
+    const blob = await zip.generateAsync(
+      {type:'blob',compression:'DEFLATE',compressionOptions:{level:6}},
+      m=>setProgress(90+Math.round(m.percent*.1),'Compressing '+Math.round(m.percent)+'%')
+    );
+    setProgress(100,'Done!'); await frame();
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`CertVault_${safe(COLLEGE.name)}_${new Date().toISOString().slice(0,10)}.zip`;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    dbRecordLinkDownload(COLLEGE.slug);
+    toast(`Downloaded ${toGet.length} certificates as ZIP!`,'📦');
+    setTimeout(()=>{prog.style.display='none';},1800);
+  } catch(e) {
+    console.error(e);
+    toast('Download failed: '+e.message,'✕');
+    prog.style.display='none';
+  }
+  btn.disabled=false; spin.style.display='none'; lbl.textContent='⬇ Download Selected ZIP';
+  updateSelUI();
+}
+
+/* ══ PHOTOS ══ */
+function renderPhotos() {
+  const el = document.getElementById('photoGrid');
+  /* Filter by active college tab (same as certs) */
+  const visiblePhotos = ACTIVE_COLLEGE_FILTER === 'all'
+    ? PHOTOS
+    : PHOTOS.filter(m => m.collegeId === ACTIVE_COLLEGE_FILTER);
+  const photos = visiblePhotos.filter(m=>(m.type||'photo')==='photo');
+  const videos = visiblePhotos.filter(m=>m.type==='video');
+  const total  = visiblePhotos.length;
+  document.getElementById('gallerySub').textContent =
+    total ? `${photos.length} photo${photos.length===1?'':'s'}, ${videos.length} video${videos.length===1?'':'s'} — shared by your administrator.`
+          : 'No media uploaded yet.';
+  document.getElementById('tabPhotoCount').textContent = total;
+  if(!total) {
+    el.innerHTML=`<div class="empty-state photo-empty">
+      <span class="empty-ico">📷</span>
+      <div class="empty-title">No photos or videos yet</div>
+      <p class="empty-sub">Session photos and batch videos will appear here once uploaded by the administrator.</p>
+    </div>`;
+    return;
+  }
+  /* Use index-based references to avoid breaking onclick with raw base64 dataUrls */
+  el.innerHTML = visiblePhotos.map((m, idx)=>{
+    const isVideo = m.type==='video';
+    const mediaEl = isVideo
+      ? `<div class="photo-video-wrap" onclick="openLightboxByIdx(${idx})">
+           <video class="photo-video" preload="metadata" muted playsinline><source src="${m.dataUrl}" type="video/mp4"/></video>
+           <span class="video-play-icon">▶️</span>
+         </div>`
+      : (m.dataUrl
+          ? `<div class="photo-img-wrap"><img class="photo-img" src="${m.dataUrl}" alt="${escHtml(m.name)}" loading="lazy" onclick="openLightboxByIdx(${idx})"/></div>`
+          : `<div class="photo-img-wrap" style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--muted);font-size:12px;">⏳ Loading…</div>`);
+    const typeLabel = isVideo
+      ? `<span class="media-type-label media-label-video">🎬 Video</span>`
+      : `<span class="media-type-label media-label-photo">📷 Photo</span>`;
+    return `<div class="photo-card">
+      ${mediaEl}
+      <div class="photo-caption">
+        <div class="photo-name">${escHtml(m.name)}</div>
+        <div class="photo-date">${new Date(m.uploadedAt).toLocaleDateString('en-IN')} ${typeLabel}</div>
+      </div>
+      <button class="photo-dl-btn" onclick="downloadPhotoByIdx(${idx})" aria-label="Download ${escHtml(m.name)}">⬇ Download</button>
+    </div>`;
+  }).join('');
+}
+/* Index-based helpers — avoids passing raw base64 through HTML attributes */
+function _visiblePhotos(){
+  return ACTIVE_COLLEGE_FILTER === 'all'
+    ? PHOTOS
+    : PHOTOS.filter(m => m.collegeId === ACTIVE_COLLEGE_FILTER);
+}
+function openLightboxByIdx(idx) {
+  const m = _visiblePhotos()[idx];
+  if(!m) return;
+  if(m.type === 'video') openLightboxVideo(m.dataUrl, m.name);
+  else openLightbox(m.dataUrl, m.name);
+}
+function downloadPhotoByIdx(idx) {
+  const m = _visiblePhotos()[idx];
+  if(!m) return;
+  downloadPhoto(m.dataUrl, m.name);
+}
+function downloadPhoto(dataUrl, name) {
+  const a=document.createElement('a');
+  a.href=dataUrl; a.download=name||'photo';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  toast('Downloading photo…','📸');
+}
+
+/* ══ LIGHTBOX ══ */
+function openLightbox(src, name) {
+  document.getElementById('lightboxImg').src=src;
+  document.getElementById('lightboxCaption').textContent=name;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function openLightboxVideo(src, name) {
+  const img = document.getElementById('lightboxImg');
+  img.style.display = 'none';
+  // Create or reuse video element
+  let vid = document.getElementById('lightboxVideo');
+  if(!vid){
+    vid = document.createElement('video');
+    vid.id = 'lightboxVideo';
+    vid.className = 'lightbox-img';
+    vid.controls = true;
+    vid.autoplay = true;
+    document.querySelector('.lightbox').insertBefore(vid, img);
+  }
+  vid.src = src;
+  vid.style.display = 'block';
+  document.getElementById('lightboxCaption').textContent = name;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow='';
+  document.getElementById('lightboxImg').style.display='block';
+  const vid=document.getElementById('lightboxVideo');
+  if(vid){vid.pause();vid.style.display='none';}
+}
+
+/* ══ TABS ══ */
+function switchTab(id, btn) {
+  document.querySelectorAll('.main-tab-btn').forEach(b=>{ b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+/* ══ HELPERS ══ */
+function setProgress(pct, lbl) {
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progLbl').textContent=lbl;
+}
+function frame(){ return new Promise(r=>requestAnimationFrame(r)); }
+function safe(s){ return String(s||'').replace(/[^a-z0-9\-_\s().@]/gi,'_').trim(); }
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escAttr(s){ return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+function showDenied(ico, title, sub) {
+  document.getElementById('screenLoading').style.display='none';
+  document.getElementById('deniedIco').textContent=ico;
+  document.getElementById('deniedTitle').textContent=title;
+  document.getElementById('deniedSub').textContent=sub;
+  document.getElementById('screenDenied').classList.add('active');
+}
+function toast(msg, ico='✓') {
+  document.getElementById('tIco').textContent=ico;
+  document.getElementById('tMsg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show'); clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3600);
+}
+
+/* ══ COLLEGE FILTER TABS (shown when link bundles multiple colleges) ══ */
+function buildSessionTabs(){
+  /* Compute sessions from currently college-filtered certs */
+  const baseCerts = ACTIVE_COLLEGE_FILTER === 'all'
+    ? CERTS
+    : CERTS.filter(c => c.collegeId === ACTIVE_COLLEGE_FILTER);
+
+  const sessionNames = [...new Set(baseCerts.map(c => c.session||'General'))].sort();
+
+  /* Remove any existing session tab bar */
+  const existing = document.getElementById('sessionTabs');
+  if(existing) existing.remove();
+
+  /* Only show if more than one session exists */
+  if(sessionNames.length <= 1){
+    ACTIVE_SESSION_FILTER = 'all';
+    return;
+  }
+
+  const anchor = document.getElementById('sessionTabs-anchor');
+  if(!anchor) return;
+
+  const tabWrap = document.createElement('div');
+  tabWrap.id = 'sessionTabs';
+  tabWrap.className = 'session-filter-tabs';
+  tabWrap.innerHTML = `
+    <div class="sft-label">📅 Filter by batch / session:</div>
+    <div class="sft-tabs">
+      <button class="sft-tab active" onclick="setSessionFilter('all',this)">All Batches (${baseCerts.length})</button>
+      ${sessionNames.map(s => {
+        const n = baseCerts.filter(c=>(c.session||'General')===s).length;
+        return `<button class="sft-tab" onclick="setSessionFilter(${JSON.stringify(s)},this)">📋 ${escHtml(s)} (${n})</button>`;
+      }).join('')}
+    </div>`;
+
+  anchor.innerHTML = '';
+  anchor.appendChild(tabWrap);
+}
+
+function setSessionFilter(id, btn){
+  ACTIVE_SESSION_FILTER = id;
+  document.querySelectorAll('.sft-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCerts();
+  updateSelUI();
+}
+
+function buildCollegeTabs(){
+  /* Remove existing */
+  const existing = document.getElementById('collegeTabs');
+  if(existing) existing.remove();
+
+  const anchor = document.getElementById('collegeTabs-anchor');
+  if(!anchor) return;
+
+  const tabWrap = document.createElement('div');
+  tabWrap.id = 'collegeTabs';
+  tabWrap.className = 'college-filter-tabs';
+  tabWrap.innerHTML = `
+    <div class="cft-label">🏫 Filter by college:</div>
+    <div class="cft-tabs">
+      <button class="cft-tab active" onclick="setCollegeFilter('all',this)">All Colleges (${CERTS.length})</button>
+      ${LINKED_COLLEGES.map(col=>{
+        const certCount = CERTS.filter(c=>c.collegeId===col.id).length;
+        const photoCount = PHOTOS.filter(p=>p.collegeId===col.id).length;
+        const label = photoCount > 0
+          ? `${certCount} certs · ${photoCount} photos`
+          : `${certCount} certs`;
+        return `<button class="cft-tab" onclick="setCollegeFilter(${col.id},this)">${escHtml(col.name)}${col.city?' · '+escHtml(col.city):''} (${label})</button>`;
+      }).join('')}
+    </div>`;
+  anchor.appendChild(tabWrap);
+}
+
+function setCollegeFilter(id, btn){
+  ACTIVE_COLLEGE_FILTER = id;
+  ACTIVE_SESSION_FILTER = 'all'; /* reset session when switching college */
+  document.querySelectorAll('.cft-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildSessionTabs(); /* rebuild sessions for this college */
+  renderCerts();
+  renderPhotos();
+  updateSelUI();
+}
+
+
+function showAdminDirectPreview(){
+  /* Show the portal with all current admin's data as a preview */
+  const allCerts   = dbGetCerts();
+  const allCos     = dbGetCompanies();
+  const allColleges= dbGetColleges();
+
+  /* Fake college for preview */
+  const previewCollege = allColleges.find(c=>c.active) || {
+    id: 0, name: 'Preview College', slug: 'preview', coIds: allCos.map(c=>c.id), active: true
+  };
+
+  COLLEGE = previewCollege;
+  COS     = allCos;
+  CERTS   = allCerts.filter(c=> (previewCollege.coIds||[]).includes(c.co));
+  PHOTOS  = [];
+
+  /* Show admin preview banner */
+  const banner = document.createElement('div');
+  banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#1a56db;color:#fff;text-align:center;padding:10px 16px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px';
+  banner.innerHTML = '👁 Admin Preview Mode — <a href="admin.html" style="color:#93c5fd;font-weight:700">← Back to Admin</a> &nbsp;|&nbsp; This is how the college portal looks. Data shown: all your certificates.';
+  document.body.prepend(banner);
+  document.body.style.paddingTop = '44px';
+
+  /* Show portal */
+  document.getElementById('screenLoading').style.display = 'none';
+  document.getElementById('mainPortal').classList.remove('portal-hidden');
+
+  const collegeName = previewCollege.name;
+  document.getElementById('navCollegeName').textContent = collegeName;
+  document.getElementById('heroTitle').innerHTML = `Download your certificates &amp; photos<br>from <em>${escHtml(collegeName)}</em>`;
+  document.getElementById('statCerts').textContent   = CERTS.length;
+  document.getElementById('statPhotos').textContent  = 0;
+  document.getElementById('statColleges').textContent= COS.length;
+  document.getElementById('tabCertCount').textContent = CERTS.length;
+  document.getElementById('tabPhotoCount').textContent = 0;
+  document.getElementById('dlTotal').textContent     = CERTS.length;
+  document.getElementById('dlDepts').textContent     = COS.length;
+  document.title = 'CertVault — Admin Preview';
+
+  if(COS.length > 1) buildDeptTabs();
+  renderCerts();
+  renderPhotos();
+  animateCounter('statCerts', CERTS.length);
+  animateCounter('statColleges', COS.length);
+  spawnParticles();
+}
+
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeLightbox(); });
+</script>
+</body>
+</html>

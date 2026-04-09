@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SkillCert — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="shared-backend.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1a56db;--blue2:#1e40af;--violet:#7c3aed;
+  --slate:#0f172a;--muted:#64748b;--green:#16a34a;--red:#dc2626;
+  --border:#e2e8f0;--surface:#fff;--radius:12px;
+}
+
+/* ── BACKGROUND ── */
+html,body{min-height:100%;font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:linear-gradient(135deg,#0d1b2a 0%,#1a2f45 50%,#0f172a 100%);z-index:0}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(80px);animation:orbFloat 8s ease-in-out infinite;pointer-events:none;z-index:0}
+.bg-orb-1{width:500px;height:500px;background:radial-gradient(circle,rgba(26,86,219,.35),transparent 70%);top:-100px;left:-100px;animation-delay:0s}
+.bg-orb-2{width:400px;height:400px;background:radial-gradient(circle,rgba(124,58,237,.3),transparent 70%);bottom:-80px;right:-80px;animation-delay:-4s}
+.bg-orb-3{width:300px;height:300px;background:radial-gradient(circle,rgba(16,163,74,.15),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:-2s}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(1.05)}}
+
+/* Grid dots */
+.bg-grid{position:fixed;inset:0;z-index:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+
+/* ── LAYOUT ── */
+.page-wrap{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+
+/* ── LOGO ── */
+.logo-area{text-align:center;margin-bottom:32px;animation:fadeDown .6s cubic-bezier(.22,1,.36,1) both}
+.logo-mark{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--violet));display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 14px;box-shadow:0 12px 40px rgba(26,86,219,.5);animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{box-shadow:0 12px 40px rgba(26,86,219,.5)}50%{box-shadow:0 12px 60px rgba(124,58,237,.7)}}
+.logo-name{font-family:'Outfit',sans-serif;font-size:28px;font-weight:900;color:#fff;letter-spacing:-.5px}
+.logo-name em{color:#93c5fd;font-style:normal}
+.logo-tagline{font-size:13px;color:rgba(255,255,255,.45);margin-top:4px;font-weight:400}
+
+/* ── CARD ── */
+.card{background:rgba(255,255,255,.97);border-radius:22px;width:100%;max-width:420px;padding:36px 34px 32px;box-shadow:0 40px 100px rgba(0,0,0,.5),0 8px 32px rgba(0,0,0,.3);animation:cardUp .65s cubic-bezier(.22,1,.36,1) .1s both;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--violet),#06b6d4);border-radius:22px 22px 0 0}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+@keyframes cardUp{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ── TABS ── */
+.tabs{display:flex;background:#f1f5f9;border-radius:11px;padding:4px;margin-bottom:24px;gap:3px}
+.tab{flex:1;padding:10px;border:none;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .25s cubic-bezier(.34,1.56,.64,1);color:var(--muted);background:transparent}
+.tab.active{background:var(--surface);color:var(--slate);box-shadow:0 2px 12px rgba(0,0,0,.12);transform:scale(1.02)}
+
+/* ── FORM TITLE ── */
+.form-title{font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:var(--slate);margin-bottom:4px}
+.form-sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+
+/* ── INPUTS ── */
+.fg{margin-bottom:15px}
+.lbl{display:block;font-size:12px;font-weight:700;color:var(--slate);margin-bottom:6px;letter-spacing:.2px}
+.inp-wrap{position:relative}
+.inp{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--slate);outline:none;transition:all .2s;background:#fff}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(26,86,219,.1);transform:translateY(-1px)}
+.inp.error{border-color:var(--red);animation:shake .35s}
+.inp-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.4;pointer-events:none}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:14px;color:var(--muted);padding:3px;transition:color .15s}
+.pw-toggle:hover{color:var(--slate)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* ── ALERTS ── */
+.alert{display:none;padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;align-items:center;gap:9px;animation:alertIn .3s ease}
+.alert.show{display:flex}
+@keyframes alertIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.alert-err{background:#fef2f2;border:1.5px solid #fecaca;color:#dc2626}
+.alert-ok{background:#f0fdf4;border:1.5px solid #bbf7d0;color:#15803d}
+
+/* ── SUBMIT BTN ── */
+.btn-submit{width:100%;padding:13px;background:linear-gradient(135deg,var(--blue),#2563eb);color:#fff;border:none;border-radius:var(--radius);font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .25s cubic-bezier(.34,1.56,.64,1);box-shadow:0 4px 20px rgba(26,86,219,.4);margin-top:6px;position:relative;overflow:hidden;letter-spacing:.2px}
+.btn-submit::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);opacity:0;transition:opacity .2s}
+.btn-submit:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 8px 30px rgba(26,86,219,.55)}
+.btn-submit:hover::after{opacity:1}
+.btn-submit:active{transform:translateY(0) scale(.99)}
+.btn-submit:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+/* ── SPINNER ── */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;vertical-align:middle;margin-right:6px}
+
+/* ── FEATURES ── */
+.features{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px;animation:fadeUp .6s .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.feat{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:7px 14px;font-size:12px;font-weight:500;color:rgba(255,255,255,.65);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+/* ── FOOTER ── */
+.footer{position:relative;z-index:1;text-align:center;font-size:12px;color:rgba(255,255,255,.3);margin-top:24px;animation:fadeUp .6s .7s both}
+
+/* ── PASSWORD STRENGTH ── */
+.pwd-strength{height:3px;border-radius:2px;margin-top:6px;transition:all .3s;background:var(--border)}
+.pwd-strength.weak{background:#ef4444;width:33%}
+.pwd-strength.fair{background:#f59e0b;width:66%}
+.pwd-strength.strong{background:#22c55e;width:100%}
+.form-hidden{display:none}
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg"></div>
+<div class="bg-grid"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<div class="page-wrap">
+  <!-- Logo -->
+  <div class="logo-area">
+    <div class="logo-mark">🏆</div>
+    <div class="logo-name">Skill<em>Cert</em></div>
+    <div class="logo-tagline">Admin Portal — Certificate Management</div>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+    <!-- Gradient top bar is CSS ::before -->
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" id="tabSignIn" onclick="switchTab('signin')">Sign In</button>
+      <button class="tab" id="tabSignUp" onclick="switchTab('signup')">Create Account</button>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert alert-err" id="alertErr"><span>⚠️</span><span id="alertErrTxt"></span></div>
+    <div class="alert alert-ok"  id="alertOk" ><span>✅</span><span id="alertOkTxt"></span></div>
+
+    <!-- SIGN IN -->
+    <div id="formSignIn">
+      <div class="form-title">Welcome back</div>
+      <div class="form-sub">Sign in to manage your certificates</div>
+      <div class="fg">
+        <label class="lbl" for="siEmail">Email Address</label>
+        <div class="inp-wrap">
+          <input class="inp" id="siEmail" type="email" placeholder="you@example.com" autocomplete="email" onkeydown="if(event.key==='Enter')doSignIn()"/>
+          <span class="inp-icon">✉️</span>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="lbl" for="siPwd">Password</label>
+        <div class="inp-wrap">
+          <input class="inp" id="siPwd" type="password" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doSignIn()"/>
+          <button class="pw-toggle" onclick="togglePw('siPwd',this)" type="button" aria-label="Toggle password">👁</button>
+        </div>
+      </div>
+      <button class="btn-submit" id="btnSignIn" onclick="doSignIn()">
+        <span id="lblSignIn">Sign In →</span>
+      </button>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="formSignUp" class="form-hidden">
+      <div class="form-title">Create account</div>
+      <div class="form-sub">Set up your admin portal account</div>
+      <div class="fg">
+        <label class="lbl" for="suName">Full Name</label>
+        <div class="inp-wrap">
+          <input class="inp" id="suName" type="text" placeholder="Your full name" autocomplete="name"/>
+          <span class="inp-icon">👤</span>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="lbl" for="suEmail">Email Address</label>
+        <div class="inp-wrap">
+          <input class="inp" id="suEmail" type="email" placeholder="you@example.com" autocomplete="email"/>
+          <span class="inp-icon">✉️</span>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="lbl" for="suPwd">Password</label>
+        <div class="inp-wrap">
+          <input class="inp" id="suPwd" type="password" placeholder="Minimum 6 characters" autocomplete="new-password" oninput="checkPwdStrength(this.value)" onkeydown="if(event.key==='Enter')doSignUp()"/>
+          <button class="pw-toggle" onclick="togglePw('suPwd',this)" type="button" aria-label="Toggle password">👁</button>
+        </div>
+        <div class="pwd-strength" id="pwdStrength"></div>
+      </div>
+      <div class="fg">
+        <label class="lbl" for="suPwd2">Confirm Password</label>
+        <div class="inp-wrap">
+          <input class="inp" id="suPwd2" type="password" placeholder="Re-enter password" autocomplete="new-password" onkeydown="if(event.key==='Enter')doSignUp()"/>
+          <button class="pw-toggle" onclick="togglePw('suPwd2',this)" type="button" aria-label="Toggle password">👁</button>
+        </div>
+      </div>
+      <button class="btn-submit" id="btnSignUp" onclick="doSignUp()">
+        <span id="lblSignUp">Create Account →</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Feature pills -->
+  <div class="features">
+    <div class="feat">📊 Live Dashboard</div>
+    <div class="feat">📦 Bulk Upload</div>
+    <div class="feat">🏫 College Portals</div>
+    <div class="feat">🔒 Secure &amp; Private</div>
+  </div>
+
+  <div class="footer">🏆 SkillCert &nbsp;·&nbsp; BFSI Sector Skill Council &nbsp;·&nbsp; Secure Admin Portal</div>
+</div>
+
+<script>
+/* getUsers / saveUsers / USERS_KEY defined in shared-backend.js */
+
+(function init(){
+  if(dbIsLoggedIn()) { window.location.href='admin.html'; return; }
+  if(!getUsers().length){
+    saveUsers([{email:'admin@certvault.com',name:'Admin',pwd:hashPwd('admin123'),role:'Admin',org:''}]);
+  }
+})();
+
+function hashPwd(s){ let h=0; for(let i=0;i<s.length;i++){h=(Math.imul(31,h)+s.charCodeAt(i))|0;} return 'h_'+Math.abs(h).toString(36)+'_'+s.length; }
+
+function switchTab(tab){
+  clearAlerts();
+  const isIn = tab==='signin';
+  document.getElementById('tabSignIn').classList.toggle('active',isIn);
+  document.getElementById('tabSignUp').classList.toggle('active',!isIn);
+  document.getElementById('formSignIn').classList.toggle('form-hidden', !isIn);
+  document.getElementById('formSignUp').classList.toggle('form-hidden', isIn);
+}
+
+function togglePw(id,btn){
+  const inp=document.getElementById(id);
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
+  else{inp.type='password';btn.textContent='👁';}
+}
+
+function checkPwdStrength(v){
+  const el=document.getElementById('pwdStrength');
+  if(!v){el.className='pwd-strength';return;}
+  const score=(v.length>=8?1:0)+(v.length>=12?1:0)+(/[A-Z]/.test(v)?1:0)+(/[0-9]/.test(v)?1:0)+(/[^a-z0-9]/i.test(v)?1:0);
+  el.className='pwd-strength '+(score<=2?'weak':score<=3?'fair':'strong');
+}
+
+function showErr(msg){ clearAlerts(); document.getElementById('alertErrTxt').textContent=msg; document.getElementById('alertErr').classList.add('show'); }
+function showOk(msg){  clearAlerts(); document.getElementById('alertOkTxt').textContent=msg;  document.getElementById('alertOk').classList.add('show'); }
+function clearAlerts(){ document.getElementById('alertErr').classList.remove('show'); document.getElementById('alertOk').classList.remove('show'); }
+
+function setLoading(btn,lbl,on){
+  document.getElementById(btn).disabled=on;
+  document.getElementById(lbl).innerHTML = on ? '<span class="spinner"></span>Please wait…' : (btn==='btnSignIn'?'Sign In →':'Create Account →');
+}
+
+function doSignIn(){
+  const email=document.getElementById('siEmail').value.trim().toLowerCase();
+  const pwd=document.getElementById('siPwd').value;
+  if(!email){showErr('Please enter your email address.');return;}
+  if(!pwd){showErr('Please enter your password.');return;}
+  setLoading('btnSignIn','lblSignIn',true);
+  setTimeout(()=>{
+    const user=getUsers().find(u=>u.email===email);
+    if(!user||user.pwd!==hashPwd(pwd)){
+      showErr('Incorrect email or password. Please try again.');
+      setLoading('btnSignIn','lblSignIn',false);
+      const inp=document.getElementById('siPwd');
+      inp.classList.add('error');setTimeout(()=>inp.classList.remove('error'),400);
+      return;
+    }
+    /* Pass email to dbSetSession for per-user namespace */
+    dbSetSession(email);
+    showOk('Welcome back, '+( user.name||email)+'! Redirecting…');
+    setTimeout(()=>{window.location.href='admin.html';},700);
+  },600);
+}
+
+function doSignUp(){
+  const name=document.getElementById('suName').value.trim();
+  const email=document.getElementById('suEmail').value.trim().toLowerCase();
+  const pwd=document.getElementById('suPwd').value;
+  const pwd2=document.getElementById('suPwd2').value;
+  if(!name){showErr('Please enter your full name.');return;}
+  if(!email||!email.includes('@')){showErr('Please enter a valid email address.');return;}
+  if(pwd.length<6){showErr('Password must be at least 6 characters.');return;}
+  if(pwd!==pwd2){showErr('Passwords do not match.');return;}
+  setLoading('btnSignUp','lblSignUp',true);
+  setTimeout(()=>{
+    const users=getUsers();
+    if(users.find(u=>u.email===email)){
+      showErr('An account with this email already exists. Please sign in.');
+      setLoading('btnSignUp','lblSignUp',false);
+      return;
+    }
+    users.push({email,name,pwd:hashPwd(pwd),role:'Admin',org:''});
+    saveUsers(users);
+    dbSetSession(email);
+    showOk('Account created! Welcome, '+name+'!');
+    setTimeout(()=>{window.location.href='admin.html';},800);
+  },600);
+}
+</script>
+</body>
+</html>

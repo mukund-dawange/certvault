@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SkillCert — BFSI Certificate Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet"/>
+<script src="shared-backend.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f7;--surface:#fff;--surface2:#f8f9fc;--surface3:#eef0f6;
+  --blue:#1a56db;--blue2:#1e40af;--blue-light:#eff6ff;--blue-mid:#bfdbfe;
+  --slate:#0f172a;--slate2:#1e293b;--slate3:#334155;
+  --muted:#64748b;--muted2:#94a3b8;--muted3:#cbd5e1;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-bd:#bbf7d0;
+  --red:#dc2626;--red-bg:#fef2f2;--red-bd:#fecaca;
+  --amber:#d97706;--amber-bd:#fde68a;
+  --violet:#7c3aed;--violet-bg:#f5f3ff;
+  --radius:8px;--radius-lg:12px;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --sh-md:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.05);
+  --sh-lg:0 10px 32px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.06);
+}
+html,body{min-height:100%;background:var(--bg);color:var(--slate);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;line-height:1.5}
+h1,h2,h3,h4{font-family:'Outfit',sans-serif}
+
+/* ─ HEADER / NAV ─ */
+.top-nav{background:var(--slate2);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{display:flex;align-items:center;gap:10px;font-family:'Outfit',sans-serif;font-size:17px;font-weight:800;color:#fff;letter-spacing:-.3px;text-decoration:none}
+.brand-mark{width:32px;height:32px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.brand-em{color:var(--blue-mid)}
+.nav-links{display:flex;align-items:center;gap:16px}
+.nav-badge-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;color:rgba(255,255,255,.75)}
+
+/* ─ HERO ─ */
+.hero{background:var(--slate2);color:#fff;padding:60px 24px 52px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(26,86,219,.4) 0%,transparent 70%);pointer-events:none}
+.hero-inner{position:relative;z-index:1;max-width:580px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,.8);margin-bottom:22px}
+.hero-h1{font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;line-height:1.2;margin-bottom:14px}
+.hero-h1 em{color:var(--blue-mid);font-style:normal}
+.hero-p{font-size:15px;color:rgba(255,255,255,.6);font-weight:300;line-height:1.65;margin-bottom:32px}
+
+/* ─ SEARCH BOX ─ */
+.search-wrap{background:#fff;border-radius:14px;padding:6px 6px 6px 18px;display:flex;gap:8px;box-shadow:0 8px 40px rgba(0,0,0,.28);max-width:520px;margin:0 auto}
+.search-inp{flex:1;border:none;outline:none;font-size:15px;color:var(--slate);font-family:'Plus Jakarta Sans',sans-serif;background:none;min-width:0}
+.search-inp::placeholder{color:var(--muted2)}
+.search-btn{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:11px 22px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.search-btn:hover{background:var(--blue2);transform:scale(1.02)}
+.search-hint{font-size:12px;color:rgba(255,255,255,.4);margin-top:12px;text-align:center}
+
+/* ─ CONTENT AREA ─ */
+.content-wrap{max-width:680px;margin:0 auto;padding:36px 24px 60px}
+
+/* ─ RESULTS ─ */
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.results-title{font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:var(--slate)}
+.results-count{font-size:12px;color:var(--muted);background:var(--surface3);padding:3px 10px;border-radius:20px}
+.results-email{font-size:13px;color:var(--muted);margin-bottom:20px}
+.results-email strong{color:var(--slate)}
+
+/* ─ CERT CARD ─ */
+.cert-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;display:flex;align-items:center;gap:16px;margin-bottom:12px;box-shadow:var(--sh);transition:all .2s;animation:fadeUp .2s ease both}
+.cert-card:hover{border-color:var(--blue-mid);box-shadow:var(--sh-md)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cert-icon{width:48px;height:56px;background:var(--surface2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid var(--border);flex-shrink:0}
+.cert-info{flex:1;min-width:0}
+.cert-name{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:var(--slate);margin-bottom:4px}
+.cert-meta{font-size:12px;color:var(--muted);margin-bottom:7px}
+.cert-badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-fmt-pdf{background:#fef2f2;color:#b91c1c}
+.badge-fmt-jpg{background:#fffbeb;color:#92400e}
+.badge-fmt-png{background:#f0fdf4;color:#15803d}
+.badge-dl{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.badge-pend{background:#fffbeb;color:var(--amber);border:1px solid var(--amber-bd)}
+.dl-btn{background:var(--blue);color:#fff;border:none;border-radius:9px;padding:10px 18px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap}
+.dl-btn:hover{background:var(--blue2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(26,86,219,.35)}
+.dl-btn.pending{background:var(--surface2);color:var(--muted);cursor:not-allowed;border:1px solid var(--border2)}
+.dl-btn.pending:hover{transform:none;box-shadow:none}
+
+/* ─ EMPTY / INFO STATES ─ */
+.state-box{text-align:center;padding:56px 24px}
+.state-icon{font-size:48px;display:block;margin-bottom:16px;opacity:.5}
+.state-title{font-family:'Outfit',sans-serif;font-size:18px;font-weight:700;color:var(--slate);margin-bottom:8px}
+.state-sub{font-size:13.5px;color:var(--muted);line-height:1.65;max-width:380px;margin:0 auto}
+.state-sub a{color:var(--blue);text-decoration:none;font-weight:600}
+
+/* ─ TEXT APPEAR ANIMATION ─ */
+@keyframes textReveal{
+  from{opacity:0;transform:translateY(24px) scale(.97);filter:blur(4px)}
+  to{opacity:1;transform:none;filter:blur(0)}
+}
+.anim-in{animation:textReveal .65s cubic-bezier(.22,1,.36,1) both}
+.hero-badge{animation-delay:.0s!important}
+.hero-h1{animation-delay:.15s!important}
+.hero-p{animation-delay:.32s!important}
+.search-wrap{animation-delay:.46s!important}
+.search-hint{animation-delay:.56s!important}
+
+/* Dynamic theme vars (overridden by settings) */
+.hero{transition:background-color .3s}
+
+/* ─ HOW IT WORKS ─ */
+.how-section{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px 32px;margin-top:32px}
+.how-title{font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;color:var(--slate);margin-bottom:20px;text-align:center}
+.how-steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.how-step{text-align:center}
+.how-num{width:36px;height:36px;background:var(--blue-light);color:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;margin:0 auto 10px}
+.how-step-title{font-size:12.5px;font-weight:700;color:var(--slate);margin-bottom:4px}
+.how-step-desc{font-size:11.5px;color:var(--muted);line-height:1.55}
+
+/* ─ FOOTER ─ */
+footer{background:var(--slate2);color:rgba(255,255,255,.4);text-align:center;font-size:12px;padding:20px 24px}
+footer a{color:rgba(255,255,255,.55);text-decoration:none}
+footer a:hover{color:rgba(255,255,255,.8)}
+
+/* ─ TOAST ─ */
+.toast{position:fixed;bottom:22px;right:22px;z-index:9999;background:var(--slate2);color:#fff;border-radius:10px;padding:12px 18px;font-size:13px;font-weight:500;box-shadow:var(--sh-lg);transform:translateY(70px);opacity:0;transition:all .25s ease;pointer-events:none;display:flex;align-items:center;gap:8px;max-width:380px}
+.toast.show{transform:none;opacity:1}
+
+/* ─ COMPANY COLOR DOT ─ */
+.co-dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0}
+.cert-co-name{font-weight:700}
+.hero-em-dyn{color:var(--blue-mid);font-style:normal}
+.results-note{margin-top:20px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-size:12.5px;color:var(--muted);text-align:center}
+.results-area-hidden{display:none}
+
+/* MOBILE RESPONSIVE */
+@media(max-width:600px){
+  .top-nav{padding:0 14px;height:52px}
+  .brand-mark{width:28px;height:28px;font-size:13px}
+  .nav-brand{font-size:15px}
+  .hero{padding:40px 16px 36px}
+  .hero-h1{font-size:26px}
+  .hero-p{font-size:13.5px}
+  .search-wrap{padding:5px 5px 5px 14px;flex-direction:column;gap:6px;border-radius:12px}
+  .search-inp{font-size:14px;padding:4px 0}
+  .search-btn{border-radius:8px;padding:10px;width:100%;justify-content:center}
+  .content-wrap{padding:20px 14px 48px}
+  .cert-card{flex-direction:column;align-items:flex-start;padding:14px}
+  .cert-icon{width:40px;height:46px}
+  .dl-btn{width:100%;justify-content:center}
+  .how-steps{grid-template-columns:1fr}
+  .how-section{padding:20px 18px}
+}
+@media(max-width:380px){
+  .hero-h1{font-size:22px}
+  .nav-badge-pill{display:none}
+}
+@supports(padding:max(0px)){
+  .top-nav{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+}
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="top-nav">
+  <a href="student.html" class="nav-brand">
+    <div class="brand-mark">🏆</div>
+    Skill<span class="brand-em">Cert</span>
+  </a>
+  <div class="nav-links">
+    <div class="nav-badge-pill">🎓 Student Portal</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge anim-in" id="heroBadgeEl">🏆 SkillCert — BFSI Certificate Portal</div>
+    <h1 class="hero-h1 anim-in" id="heroTitleEl">Download your <em id="heroEmEl">certificate</em><br><span id="heroTitle2El">in seconds</span></h1>
+    <p class="hero-p anim-in" id="heroSubtitleEl">Enter the Gmail address you used during registration to instantly access all your certificates issued by your organisation.</p>
+    <div class="search-wrap anim-in">
+      <input class="search-inp" id="emailInp" type="email" placeholder="Enter your Gmail address (e.g. you@gmail.com)"
+        onkeydown="if(event.key==='Enter')findCerts()" autocomplete="email"/>
+      <button class="search-btn" id="searchBtnEl" onclick="findCerts()">🔍 Find Certificates</button>
+    </div>
+    <p class="search-hint anim-in">Use the exact email registered with your organisation</p>
+  </div>
+</section>
+
+<!-- RESULTS / CONTENT -->
+<div class="content-wrap" id="contentWrap">
+
+  <!-- Default idle state -->
+  <div id="idleState">
+    <div class="how-section">
+      <div class="how-title">How it works</div>
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="how-num">1</div>
+          <div class="how-step-title">Enter your Gmail</div>
+          <div class="how-step-desc">Type the email address you used when registering with your organisation</div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">2</div>
+          <div class="how-step-title">Find your certs</div>
+          <div class="how-step-desc">We instantly look up all certificates issued to that email address</div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">3</div>
+          <div class="how-step-title">Download</div>
+          <div class="how-step-desc">Click the Download button to save your certificate to your device</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic results area -->
+  <div id="resultsArea" class="results-area-hidden"></div>
+
+</div>
+
+  
+</div>
+  
+</div>
+<footer>
+  <div id="footerTextEl">🏆 SkillCert &nbsp;·&nbsp; Powered by BFSI Sector Skill Council</div>
+</footer>
+
+<div class="toast" id="toast"><span id="tIco"></span><span id="tMsg"></span></div>
+
+<script>
+/* ══════════════════════════════════════
+   UTILS
+══════════════════════════════════════ */
+/* ── dbGetCo: find company by id from a companies list ── */
+function dbGetCo(id, companies){
+  return (companies||[]).find(c=>c.id===id) || {name:'Unknown',code:'?',color:'#888',id:id};
+}
+
+function toast(msg, ico='✓'){
+  document.getElementById('tIco').textContent = ico;
+  document.getElementById('tMsg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 3400);
+}
+
+function rgba(hex, a){
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function fmtBadgeClass(fmt){
+  const m = {PDF:'badge-fmt-pdf', JPG:'badge-fmt-jpg', JPEG:'badge-fmt-jpg', PNG:'badge-fmt-png'};
+  return m[fmt?.toUpperCase()] || 'badge-fmt-png';
+}
+
+function fmtIcon(fmt){
+  const f = (fmt||'').toUpperCase();
+  if(f === 'PDF') return '📄';
+  return '🖼️';
+}
+
+/* ══════════════════════════════════════
+   APPLY PORTAL SETTINGS
+══════════════════════════════════════ */
+function applyPortalSettings(){
+  const s = dbGetSettings();
+
+  // Hero section background color
+  const hero = document.querySelector('.hero');
+  const nav = document.querySelector('.top-nav');
+  const footer = document.querySelector('footer');
+  if(hero){ hero.style.background = s.themeBg || '#1e293b'; }
+  if(nav){ nav.style.background = s.themeBg || '#1e293b'; }
+  if(footer){ footer.style.background = s.themeBg || '#1e293b'; }
+
+  // CSS variables
+  document.documentElement.style.setProperty('--blue', s.themeAccent||'#1a56db');
+  document.documentElement.style.setProperty('--blue2', darken(s.themeAccent||'#1a56db'));
+  document.documentElement.style.setProperty('--blue-mid', s.themeEmColor||'#bfdbfe');
+  const heroEm=document.getElementById('heroEmEl');if(heroEm)heroEm.style.color=s.themeEmColor||'#bfdbfe';
+
+  // Text content
+  const badge = document.getElementById('heroBadgeEl');
+  if(badge) badge.textContent = s.heroBadge || '🏆 SkillCert — BFSI Certificate Portal';
+
+  const title1 = document.getElementById('heroTitleEl');
+  if(title1){
+    title1.innerHTML = (s.heroTitle1||'Download your') + ' <em id="heroEmEl" class="hero-em-dyn">' + (s.heroTitleEm||'certificate') + '</em><br><span id="heroTitle2El">' + (s.heroTitle2||'in seconds') + '</span>';
+  }
+
+  const sub = document.getElementById('heroSubtitleEl');
+  if(sub) sub.textContent = s.heroSubtitle || 'Enter the Gmail address you used during registration to instantly access all your certificates issued by your organisation.';
+
+  const btn = document.getElementById('searchBtnEl');
+  if(btn) btn.textContent = s.searchBtnText || '🔍 Find Certificates';
+
+  const inp = document.getElementById('emailInp');
+  if(inp) inp.placeholder = s.searchPlaceholder || 'Enter your Gmail address (e.g. you@gmail.com)';
+
+  const ft = document.getElementById('footerTextEl');
+  if(ft) ft.innerHTML = '🏆 CertVault &nbsp;·&nbsp; ' + (s.footerText||'Powered by CertVault Platform');
+}
+
+function darken(hex){
+  try{
+    const r=Math.max(0,parseInt(hex.slice(1,3),16)-30);
+    const g=Math.max(0,parseInt(hex.slice(3,5),16)-30);
+    const b=Math.max(0,parseInt(hex.slice(5,7),16)-30);
+    return '#'+r.toString(16).padStart(2,'0')+g.toString(16).padStart(2,'0')+b.toString(16).padStart(2,'0');
+  }catch{return '#1e40af';}
+}
+
+/* ══════════════════════════════════════
+   MAIN SEARCH
+══════════════════════════════════════ */
+async function findCerts(){
+  const raw = document.getElementById('emailInp').value.trim();
+  if(!raw){ toast('Please enter your email address','⚠'); return; }
+
+  // Validate rough email format
+  if(!raw.includes('@') || !raw.includes('.')){
+    toast('Please enter a valid email address','⚠');
+    return;
+  }
+
+  const email = raw.toLowerCase();
+
+  try {
+  // Load fresh data from shared backend (admin may have published since page load)
+  const certs = dbGetCerts();
+  const companies = dbGetCompanies();
+
+  const found = certs.filter(c => c.email && c.email.toLowerCase() === email);
+
+  document.getElementById('idleState').style.display = 'none';
+  document.getElementById('resultsArea').style.display = 'block';
+
+  if(!found.length){
+    document.getElementById('resultsArea').innerHTML = `
+      <div class="state-box">
+        <span class="state-icon">🔍</span>
+        <div class="state-title">No certificates found</div>
+        <div class="state-sub">
+          No certificates are linked to <strong>${escHtml(email)}</strong>.<br><br>
+          Make sure you used the exact email address registered with your organisation.
+          If you believe this is an error, please contact your administrator.
+        </div>
+      </div>`;
+    return;
+  }
+
+  /* FIX: Pre-open IDB once before firing concurrent file checks.
+     Without this, every idbGetFile() call in Promise.all would race to open
+     a new DB connection simultaneously (since _idb is null on first load),
+     causing some to return null even when the file exists. By awaiting
+     idbOpen() first, all subsequent calls hit the already-cached _idb. */
+  await idbOpen();
+
+  // Check each cert's file availability from IndexedDB (dataUrl is never in localStorage)
+  const fileChecks = await Promise.all(found.map(c => idbGetFile(c.id)));
+
+  // Render results
+  const certCards = found.map((c, i) => {
+    const co = dbGetCo(c.co, companies);
+    const isDl = c.status === 'Downloaded';
+    const hasFile = !!fileChecks[i];   /* FIX: check IDB result, not c.dataUrl */
+    const fmt = (c.fmt || 'PNG').toUpperCase();
+    return `
+    <div class="cert-card" style="animation-delay:${i * 0.06}s">
+      <div class="cert-icon">${fmtIcon(fmt)}</div>
+      <div class="cert-info">
+        <div class="cert-name">${escHtml(c.title)}</div>
+        <div class="cert-meta">
+          Issued by
+          <span class="cert-co-name" style="color:${co.color}">${escHtml(co.name)}</span>
+          &nbsp;·&nbsp; ${escHtml(c.date)}
+        </div>
+        <div class="cert-badges">
+          <span class="badge ${fmtBadgeClass(fmt)}">${fmt}</span>
+          ${isDl ? '<span class="badge badge-dl">✓ Downloaded</span>' : '<span class="badge badge-pend">⏳ Pending</span>'}
+        </div>
+      </div>
+      ${hasFile
+        ? `<button class="dl-btn" onclick="downloadCert(${c.id}, '${escAttr(c.title)}', '${escAttr(fmt)}', '${escAttr(email)}')">⬇ Download</button>`
+        : `<button class="dl-btn pending" disabled title="Certificate file not yet attached by admin — check back later">⏳ Not ready</button>`
+      }
+    </div>`;
+  }).join('');
+
+  document.getElementById('resultsArea').innerHTML = `
+    <div class="results-header">
+      <div class="results-title">Your Certificates</div>
+      <span class="results-count">${found.length} found</span>
+    </div>
+    <div class="results-email">Showing results for <strong>${escHtml(email)}</strong></div>
+    ${certCards}
+    <div class="results-note">
+      Missing a certificate? Contact your organisation's administrator or try a different email address.
+    </div>`;
+  } catch(err) {
+    console.error('findCerts error:', err);
+    document.getElementById('resultsArea').innerHTML = `
+      <div class="state-box">
+        <span class="state-icon">⚠</span>
+        <div class="state-title">Something went wrong</div>
+        <div class="state-sub">Could not load certificates. Please refresh and try again.<br><small style="color:#888">${err.message}</small></div>
+      </div>`;
+  }
+}
+
+/* ══════════════════════════════════════
+   DOWNLOAD
+══════════════════════════════════════ */
+async function downloadCert(certId, title, fmt, email){
+  // Always read freshest data from storage
+  const certs = dbGetCerts();
+  const c = certs.find(x => x.id === certId);
+  if(!c){ toast('Certificate not found','✕'); return; }
+  c.dataUrl = await idbGetFile(certId);  /* FIX: was idbGetFile(id) — id was undefined */
+  if(!c.dataUrl){ toast('File not yet available — please check back later','⚠'); return; }
+
+  // Mark as downloaded in shared backend
+  dbMarkDownloaded(certId);
+
+  // Log activity
+  dbPushActivity({
+    email: c.email,
+    cert: c.title,
+    co: c.co,
+    t: new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})
+  });
+
+  // Download the file
+  const safeFname = (title || 'certificate').replace(/[^a-z0-9\-_\s]/gi,'_') + '.' + fmt.toLowerCase();
+  const a = document.createElement('a');
+  a.href = c.dataUrl;
+  a.download = safeFname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  toast(`Downloading "${title}"…`, '⬇');
+
+  // Refresh the displayed results to show "Downloaded" badge
+  setTimeout(() => findCerts(), 400);
+}
+
+/* ══════════════════════════════════════
+   SECURITY HELPERS
+══════════════════════════════════════ */
+function escHtml(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s){
+  return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+(function init(){
+  // Pre-fill email if passed in URL query param: student.html?email=you@gmail.com
+  const params = new URLSearchParams(window.location.search);
+  const emailParam = params.get('email');
+  if(emailParam){
+    document.getElementById('emailInp').value = emailParam;
+    findCerts();
+  }
+
+  // Apply saved portal settings
+  applyPortalSettings();
+
+  // Allow pressing Enter from the email input
+  document.getElementById('emailInp').addEventListener('keydown', e => {
+    if(e.key === 'Enter') findCerts();
+  });
+
+  /* FIX: Pre-warm IndexedDB connection as soon as the page loads.
+     This ensures _idb is already cached by the time the user clicks
+     "Find Certificates", so the first search never hits the concurrent-open
+     race condition that caused files to show as "Not ready" on first load. */
+  idbOpen().catch(e => console.warn('[CertVault] IDB pre-warm failed:', e));
+})();
+</script>
+</body>
+</html>
